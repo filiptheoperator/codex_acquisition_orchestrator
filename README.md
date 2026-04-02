@@ -157,3 +157,20 @@ This project should be updated continuously while we work on it.
 - if the scope changes, update `README.md` and `project info/*.md`
 - if ICP logic changes, update `config/icp_profiles/*.yaml`
 - if command usage changes, update the relevant scripts and docs
+
+## Release status
+
+Current repository remote:
+
+- [filiptheoperator/codex_acquisition_orchestrator](https://github.com/filiptheoperator/codex_acquisition_orchestrator)
+
+Current release baseline:
+
+- local git repository initialized on `2026-04-03`
+- initial project snapshot committed to `main`
+- local archive backup created before GitHub sync
+
+Recommended operator habit:
+
+- create a backup before larger structural changes
+- push the updated `main` branch after each meaningful release checkpoint

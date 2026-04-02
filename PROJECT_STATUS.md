@@ -113,3 +113,9 @@ python3 -m unittest tests.test_source_ingest tests.test_icp_filter tests.test_re
 
 Výsledok:
 - `Ran 22 tests ... OK`
+
+## Repository sync status
+- Git repository initialized locally on `2026-04-03`
+- GitHub remote connected to `filiptheoperator/codex_acquisition_orchestrator`
+- Branch `main` is the active synced baseline
+- Local archive backup was created before the initial GitHub push
