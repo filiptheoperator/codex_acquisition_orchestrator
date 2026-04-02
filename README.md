@@ -174,3 +174,4 @@ Recommended operator habit:
 
 - create a backup before larger structural changes
 - push the updated `main` branch after each meaningful release checkpoint
+- use [docs/RELEASE_CHECKLIST.md](/Users/aios/Desktop/Codex/codex_acquisition_orchestrator/docs/RELEASE_CHECKLIST.md) before each release sync
