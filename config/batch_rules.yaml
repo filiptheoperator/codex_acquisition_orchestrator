@@ -1,0 +1,44 @@
+version: "v1"
+
+batch_labels:
+  - "Batch 1"
+  - "Batch 2"
+  - "Batch 3"
+
+assignment_principles:
+  manual_before_automated: true
+  batch_assignment_happens_after_review: true
+  do_not_batch_rejects: true
+
+rules:
+  "Batch 1":
+    description: "Cleanest prioritized accounts for first export wave"
+    typical_requirements:
+      - "fit_class == Keep"
+      - "status in [Prioritized, Researching]"
+      - "confidence in [confirmed, inferred]"
+      - "minimal unresolved data risk"
+      - "strong independent hotel plausibility"
+  "Batch 2":
+    description: "Second wave after review of weaker or less complete accounts"
+    typical_requirements:
+      - "fit_class in [Keep, Review]"
+      - "status usually Researching or Prioritized"
+      - "some open questions resolved by human review"
+  "Batch 3":
+    description: "Reserve wave for acceptable but lower-confidence records"
+    typical_requirements:
+      - "fit_class == Review"
+      - "still usable after review"
+      - "not ideal for first export wave"
+
+review_columns_expected:
+  - "Manual Confirmed"
+  - "Final Status"
+  - "Final Batch"
+  - "Apollo Ready"
+
+guardrails:
+  - "Reject records must not be assigned to any batch."
+  - "Prioritized should be used only after a validation pass."
+  - "Batch assignment should remain review-assisted in v1."

@@ -1,0 +1,79 @@
+version: "v1"
+
+hard_rejects:
+  property_class:
+    - "chain-managed hotel"
+    - "major international brand"
+    - "hostel"
+    - "capsule hostel"
+    - "wellness-only business"
+    - "spa-only business"
+    - "restaurant-only business"
+    - "sports complex"
+    - "dormitory"
+    - "ubytovna"
+    - "ubytovňa"
+    - "clearly irrelevant accommodation type"
+
+  room_count:
+    below_min_demo_v1: 20
+    above_max_demo_v1: 100
+
+  geography:
+    reject_if_country_not_in_allowlist: true
+
+  independence:
+    reject_if_chain_or_brand_detected: true
+
+chain_detection:
+  reject_keywords:
+    - "falkensteiner"
+    - "marriott"
+    - "hilton"
+    - "radisson"
+    - "ihg"
+    - "holiday inn"
+    - "accor"
+    - "mercure"
+    - "ibis"
+    - "novotel"
+    - "nh "
+    - " nh"
+    - "nh hotels"
+    - "best western"
+    - "wyndham"
+    - "choice hotels"
+    - "hyatt"
+    - "four points"
+    - "doubletree"
+
+borderline_review_patterns:
+  - "apartment hotel"
+  - "apartment"
+  - "apartments"
+  - "apartman"
+  - "apartmán"
+  - "apartmany"
+  - "apartmány"
+  - "boutique apartments"
+  - "residence"
+  - "ambiente"
+  - "botel"
+  - "penzion"
+  - "penzión"
+  - "activity park"
+  - "event venue with rooms"
+  - "mixed accommodation concept"
+
+manual_review_rules:
+  send_to_review_if:
+    - "star_rating_missing"
+    - "room_count_missing"
+    - "property_type_ambiguous"
+    - "region_unclear_but_slovakia_likely"
+    - "independence_not_confirmed"
+    - "hotel_like_but_not_clearly_hotel_first"
+
+notes:
+  - "Use Reject only when the disqualifier is reasonably clear from source data."
+  - "Use Review instead of Reject when evidence is ambiguous."

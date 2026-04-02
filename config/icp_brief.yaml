@@ -1,0 +1,127 @@
+version: "v1"
+project:
+  name: "codex_acquisition_orchestrator"
+  stage: "demo_leads_v1"
+  profile_id: "bratislava"
+
+business_context:
+  niche: "independent_3_4_star_hotels"
+  offer: "AI Opportunity Audit"
+  source_of_truth: "ClickUp"
+  output_stage: "Target Accounts"
+
+filters:
+  geography:
+    country_allowlist:
+      - "Slovakia"
+      - "Slovak Republic"
+      - "SK"
+    priority_regions:
+      - "Bratislava"
+      - "Bratislava Region"
+      - "Bratislavsky kraj"
+      - "Bratislavský kraj"
+    priority_districts:
+      - "Staré Mesto"
+      - "Petržalka"
+      - "Bratislava-Petržalka"
+      - "Ružinov"
+      - "Nové Mesto"
+      - "Karlova Ves"
+      - "Devínska Nová Ves"
+      - "Rača"
+      - "Vajnory"
+      - "Čunovo"
+      - "Devín"
+      - "Rusovce"
+      - "Bratislava I"
+      - "Lamač"
+      - "Záhorská Bystrica"
+      - "Záhorská Bystrica-Poľný mlyn"
+      - "Dúbravka"
+      - "Podunajské Biskupice"
+      - "Vrakuňa"
+      - "Jarovce"
+      - "Rusovce"
+      - "Devínska Nová Ves"
+    geography_fit_logic:
+      keep_if_in_priority_region: true
+      keep_if_in_priority_district: true
+      review_if_in_slovakia_but_region_unclear: true
+      reject_if_outside_slovakia: true
+
+  independence:
+    independent_only: true
+    chain_allowed: false
+
+  star_rating:
+    allowed:
+      - 3
+      - 4
+    review_when_missing: true
+    reject_if_clearly_outside_allowed_band: true
+
+  room_count:
+    min: 20
+    max: 100
+    review_when_missing: true
+    reject_if_clearly_below_min: true
+    reject_if_clearly_above_max: true
+    missing_room_count_strategy:
+      provisional_keep_if_other_signals_strong: true
+      strong_signal_requirements:
+        - "geography_in_priority_region_or_district"
+        - "hotel_type_in_keep_types"
+        - "star_rating_in_allowed_band"
+        - "no_hard_rejects"
+      default_status_when_provisional_keep: "Researching"
+      default_confidence_when_provisional_keep: "needs_review"
+      default_priority_when_provisional_keep: "High"
+      review_reason_when_provisional_keep: "room_count_missing_size_unconfirmed"
+
+  property_type:
+    keep_types:
+      - "hotel"
+      - "city hotel"
+      - "boutique hotel"
+      - "business hotel"
+      - "leisure hotel"
+      - "residence hotel"
+    review_only_types:
+      - "apartment hotel"
+      - "boutique apartments"
+      - "residence-heavy property"
+      - "penzion"
+      - "event-heavy mixed property"
+    hotel_first_required: true
+
+scoring_dimensions:
+  - "niche_fit"
+  - "geography_fit"
+  - "size_fit"
+  - "operational_relevance"
+  - "direct_booking_relevance"
+  - "owner_gm_led_plausibility"
+  - "future_contact_discovery_plausibility"
+
+fit_classes:
+  allowed:
+    - "Keep"
+    - "Review"
+    - "Reject"
+  intended_meaning:
+    Keep: "Strong fit for Target Accounts workflow"
+    Review: "Possibly useful but unresolved questions remain"
+    Reject: "Outside target logic for Demo Leads v1"
+
+status_recommendation_logic:
+  Researching: "Use when fit questions remain unresolved"
+  Prioritized: "Use when suitable to move into later Apollo prep"
+  "Not a Fit": "Use when outside target logic"
+  Activated: "Reserved for records moved into lead/contact workflow later"
+
+confidence_labels:
+  allowed:
+    - "confirmed"
+    - "inferred"
+    - "needs_review"

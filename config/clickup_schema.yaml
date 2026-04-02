@@ -1,0 +1,97 @@
+version: "v1"
+
+workspace:
+  list_name: "Target Accounts"
+  source_of_truth: "ClickUp"
+
+defaults:
+  owner: "Filip"
+  status: "Researching"
+  confidence: "needs_review"
+  language: "Slovak"
+
+allowed_statuses:
+  - "New"
+  - "Researching"
+  - "Prioritized"
+  - "Activated"
+  - "Not a Fit"
+
+import_columns:
+  - "Account Name"
+  - "Country"
+  - "Region / City"
+  - "Website"
+  - "Hotel Type"
+  - "Room Count"
+  - "Star Rating"
+  - "ICP Fit Score"
+  - "Priority"
+  - "Owner"
+  - "Ownership Type"
+  - "Independent / Chain"
+  - "Direct Booking Strength"
+  - "OTA Dependency Signal"
+  - "Digital Maturity"
+  - "PMS / Booking Engine Signal"
+  - "Visible Operational Complexity"
+  - "Website Quality"
+  - "Main Bottleneck"
+  - "Property Notes"
+  - "Research Notes"
+  - "Source"
+  - "Last Reviewed Date"
+  - "Google Rating"
+  - "Review Volume"
+  - "Seasonality Note"
+  - "Commercial Complexity"
+  - "Potential Use Case"
+  - "Language"
+  - "Urgency Indicator"
+
+field_mapping:
+  account_name: "Account Name"
+  country: "Country"
+  region_city: "Region / City"
+  website: "Website"
+  hotel_type: "Hotel Type"
+  room_count: "Room Count"
+  star_rating: "Star Rating"
+  icp_fit_score: "ICP Fit Score"
+  priority: "Priority"
+  owner: "Owner"
+  ownership_type: "Ownership Type"
+  independent_chain: "Independent / Chain"
+  direct_booking_strength: "Direct Booking Strength"
+  ota_dependency_signal: "OTA Dependency Signal"
+  digital_maturity: "Digital Maturity"
+  pms_booking_engine_signal: "PMS / Booking Engine Signal"
+  visible_operational_complexity: "Visible Operational Complexity"
+  website_quality: "Website Quality"
+  main_bottleneck: "Main Bottleneck"
+  property_notes: "Property Notes"
+  research_notes: "Research Notes"
+  source: "Source"
+  last_reviewed_date: "Last Reviewed Date"
+  google_rating: "Google Rating"
+  review_volume: "Review Volume"
+  seasonality_note: "Seasonality Note"
+  commercial_complexity: "Commercial Complexity"
+  potential_use_case: "Potential Use Case"
+  language: "Language"
+  urgency_indicator: "Urgency Indicator"
+
+status_normalization:
+  keep_default: "Researching"
+  prioritized_ready: "Prioritized"
+  rejected: "Not a Fit"
+
+naming_rules:
+  account_name_strategy: "hotel_first_stable_name"
+  optional_suffix_country_code_later: true
+
+export_rules:
+  preserve_exact_column_order: true
+  fill_owner_if_missing: true
+  reject_invalid_statuses: true
+  do_not_include_contact_level_fields: true
