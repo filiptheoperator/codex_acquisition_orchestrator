@@ -1,4 +1,18 @@
-# Codex Acquisition Orchestrator
+# LEGACY / REFERENCE — Codex Acquisition Orchestrator
+
+> **Status (2026-09-12): LEGACY_DONOR.** This repository is no longer the active end-to-end acquisition architecture for The Hotel Operator / HOTEL AI DISCOVERY.
+>
+> Active backend codebase: `filiptheoperator/hotel-lead-enrichment-engine`
+>
+> Business: **The Hotel Operator** — https://thehoteloperator.com/
+>
+> Current authority model: Google Drive / Google Sheets = business source of truth; GitHub = code source of truth. The statements below about ClickUp being source of truth and Bratislava/Košice/Praha ICP profiles are **historical implementation assumptions**, not current business architecture.
+>
+> Reuse this repo only as a donor for deterministic source ingest, ICP/scoring patterns, review workbooks, per-run artifacts, tests and export patterns. Do not start new canonical workflows here.
+
+---
+
+# Codex Acquisition Orchestrator — Historical Baseline
 
 Minimal v1 repository for a Codex-first acquisition pipeline focused on:
 
@@ -8,13 +22,9 @@ Minimal v1 repository for a Codex-first acquisition pipeline focused on:
 - review prep
 - final ClickUp export
 
-Quick project snapshot:
+## Historical scope
 
-- see [PROJECT_STATUS.md](/Users/aios/Desktop/Codex/codex_acquisition_orchestrator/PROJECT_STATUS.md) for the current scope, workflow, ICP profile model, and default commands
-
-## Current scope
-
-This repository is intentionally kept at the first useful phase:
+This repository was intentionally kept at the first useful phase:
 
 1. receive raw or normalized hotel account data
 2. normalize source columns
@@ -23,155 +33,68 @@ This repository is intentionally kept at the first useful phase:
 5. prepare review artifacts
 6. create one final full ranked ClickUp-ready export
 
-## Core rules
+## Historical core rules
 
-- ClickUp is the source of truth
-- raw data never goes directly into ClickUp
-- account-level and contact-level data stay separate
-- inferred data must be labeled
-- human review remains mandatory
+The following rules describe the old system and are not current HOTEL AI DISCOVERY authority rules:
+
+- ClickUp was treated as the source of truth
+- raw data did not go directly into ClickUp
+- account-level and contact-level data stayed separate
+- inferred data had to be labeled
+- human review remained mandatory
 - preserve all input leads by default
-- full ranked export is the default operating mode
-- the operator must choose the ICP profile explicitly
-- important decisions should be written back into the repository during the project
+- full ranked export was the default operating mode
+- the operator chose the ICP profile explicitly
+
+Useful rules that remain valid as donor patterns: raw preservation, explicit inference labels, separation of account/contact identity and human review.
 
 ## Main folders
 
-- `config/` system rules and data contracts
+- `config/` historical system rules and data contracts
 - `data/` staged pipeline inputs and outputs
 - `agents/` Python agent modules
 - `shared/` common validation and IO helpers
 - `tests/` deterministic tests
 - `runs/` per-run logs and reports
 
-## Default workflow
+## Historical workflow
 
-Default ICP profile:
+`raw input -> normalized accounts -> ICP scoring -> research notes -> review sheet -> reviewed CSV -> final ClickUp export`
 
-- `bratislava`
-
-Available named ICP profiles:
+Historical named ICP profiles:
 
 - `bratislava`
 - `kosice`
 - `praha`
 
-Step 1: normalize raw source data
+Historical operating model:
 
-```bash
-python3 agents/source_ingest.py \
-  --input data/raw/raw_hotels.csv \
-  --output data/normalized/normalized_accounts.csv \
-  --metadata-output runs/source_ingest_run_metadata.json \
-  --source-label apify_csv
-```
+`1 file = 1 run = 1 ICP profile`
 
-Step 2: generate scored accounts and review artifacts
+These city profiles must **not** be ported as the new HOTEL AI DISCOVERY architecture. Any useful scoring/ingest implementation should be generalized and migrated into the active backend under its current data contracts.
 
-```bash
-python3 orchestrator/run_demo.py \
-  --input data/normalized/normalized_accounts.csv \
-  --run-name current_run \
-  --icp-profile bratislava
-```
+## Donor modules worth reviewing
 
-This writes:
+- `agents/source_ingest.py`
+- `agents/icp_filter.py`
+- `agents/research_notes.py`
+- `agents/review_prep.py`
+- `agents/clickup_export.py`
+- `orchestrator/run_demo.py`
+- `scripts/run_new_dataset.sh`
+- review workbook/export builders
+- deterministic tests in `tests/`
 
-- `runs/current_run/normalized/accounts_scored.csv`
-- `runs/current_run/normalized/accounts_enriched_for_review.csv`
-- `runs/current_run/review/review_sheet.csv`
-- `runs/current_run/review/review_workbook.xlsx`
-- `runs/current_run/run_summary.json`
+## Migration rule
 
-Step 3: create reviewed CSV
+Do not maintain two parallel acquisition backends.
 
-```bash
-python3 scripts/make_reviewed_sample.py \
-  --input runs/current_run/review/review_sheet.csv \
-  --output data/review/reviewed_accounts.csv
-```
+When a module/pattern is still useful:
 
-Step 4: build the final full ranked export
+1. compare it with current HOTEL AI DISCOVERY contracts;
+2. port the minimum useful implementation into `hotel-lead-enrichment-engine`;
+3. remove or generalize obsolete ClickUp/city assumptions;
+4. add tests in the active backend;
+5. record the migration in the PR/commit.
 
-```bash
-python3 scripts/build_full_clickup_export.py \
-  --input data/review/reviewed_accounts.csv \
-  --output runs/current_run_export/CLICKUP_IMPORT_FULL_ALL_LEADS_RANKED.csv
-```
-
-## One-command helper
-
-```bash
-bash scripts/run_new_dataset.sh "data/raw/YOUR_FILE.csv" apify_google_places current_run
-```
-
-This helper uses the same four-step flow and stops at the final ClickUp export.
-
-If you want a different region, choose the ICP profile explicitly:
-
-```bash
-bash scripts/run_new_dataset.sh "data/raw/YOUR_FILE.csv" apify_google_places current_run kosice
-```
-
-Important:
-
-- the system does not switch ICP automatically from the lead list
-- one run should use one explicitly chosen ICP profile
-- if you upload Prague leads but keep `bratislava`, the rows will still be scored against Bratislava rules
-
-## Final operating decision
-
-The working model for new datasets is:
-
-- `1 file = 1 run = 1 ICP profile`
-- raw files are processed one by one, not merged into one combined run
-- ICP is chosen explicitly by the operator for each file
-- ICP does not change automatically based on the file contents
-
-Raw file renaming is not required.
-You can keep original source filenames.
-
-Recommended naming pattern for easier orientation:
-
-- `<country>_<region_or_city>_<source>_<date>.csv`
-
-Example:
-
-- `sk_bratislava_google_places_2026-04-03.csv`
-
-## Recommended release flow
-
-For every new release or new dataset:
-
-1. place one raw file into `data/raw/`
-2. decide the correct ICP profile
-3. run the one-command helper
-4. review the generated artifacts
-5. keep that dataset as its own run and export set
-
-## Repository discipline
-
-This project should be updated continuously while we work on it.
-
-- important workflow decisions should not remain only in chat
-- if the scope changes, update `README.md` and `project info/*.md`
-- if ICP logic changes, update `config/icp_profiles/*.yaml`
-- if command usage changes, update the relevant scripts and docs
-
-## Release status
-
-Current repository remote:
-
-- [filiptheoperator/codex_acquisition_orchestrator](https://github.com/filiptheoperator/codex_acquisition_orchestrator)
-
-Current release baseline:
-
-- local git repository initialized on `2026-04-03`
-- initial project snapshot committed to `main`
-- local archive backup created before GitHub sync
-
-Recommended operator habit:
-
-- create a backup before larger structural changes
-- push the updated `main` branch after each meaningful release checkpoint
-- use [docs/RELEASE_CHECKLIST.md](/Users/aios/Desktop/Codex/codex_acquisition_orchestrator/docs/RELEASE_CHECKLIST.md) before each release sync
+No private Drive IDs, real lead datasets, credentials or community data should be added to this public legacy repository.
