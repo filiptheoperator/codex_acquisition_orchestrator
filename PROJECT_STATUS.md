@@ -1,121 +1,73 @@
 # PROJECT STATUS
 
-## Current state
-Projekt je aktuálne stabilizovaný na first-phase acquisition workflow.
+## Current status — 2026-09-12
 
-Aktívny scope:
+**LEGACY_DONOR / SUPERSEDED AS ACTIVE SYSTEM**
+
+This repository is retained only as a technical reference for the current HOTEL AI DISCOVERY backend.
+
+Active backend codebase:
+- `filiptheoperator/hotel-lead-enrichment-engine`
+
+Business:
+- The Hotel Operator — https://thehoteloperator.com/
+
+Current authority model:
+- Google Drive / Sheets = business source of truth
+- GitHub = code/config source of truth
+
+The older ClickUp-first architecture and city-specific ICP profiles in this repository are historical and must not be treated as current requirements.
+
+## Reusable donor components
+
+Potentially reusable after review/migration:
 - source ingest
-- ICP filtering
-- research notes
-- review prep
-- final full ranked ClickUp export
+- deterministic ICP/filtering patterns
+- research-note transformation
+- review-prep workbooks
+- run metadata/artifacts
+- tests
+- export-builder patterns
 
-Neaktívny scope:
-- Apollo prep
-- contact QA
-- downstream sales workflow
+## Historical pipeline
 
-## Current pipeline
 `raw input -> normalized accounts -> ICP scoring -> research notes -> review sheet -> reviewed CSV -> final ClickUp export`
 
-## Core agents
+## Historical core agents
+
 - `agents/source_ingest.py`
 - `agents/icp_filter.py`
 - `agents/research_notes.py`
 - `agents/review_prep.py`
 - `agents/clickup_export.py`
 
-## Orchestration
+## Historical orchestration
+
 - `orchestrator/run_demo.py`
 - `scripts/run_new_dataset.sh`
 - `scripts/make_reviewed_sample.py`
 - `scripts/build_full_clickup_export.py`
 
-## ICP model
-Aktívne named ICP profily:
+## Historical ICP model
+
+Named profiles:
 - `bratislava`
 - `kosice`
 - `praha`
 
-Pravidlo:
-- ICP sa nikdy neprepína automaticky z input datasetu
-- pred každým runom treba explicitne zvoliť profil
-- operating model je `1 file = 1 run = 1 ICP profile`
+Historical rule:
+- one file = one run = one explicitly selected city ICP profile
 
-## Raw file naming
-Premenovanie raw súborov nie je povinné.
+This model is **not** the current HOTEL AI DISCOVERY architecture. The active backend must support the canonical Community / Hotel / Competitor Intelligence domains and config-driven target fit rather than hard-coded city business logic.
 
-Odporúčaný naming pattern:
-- `<country>_<region_or_city>_<source>_<date>.csv`
+## Migration discipline
 
-Príklad:
-- `sk_bratislava_google_places_2026-04-03.csv`
+Do not add new canonical business workflows here.
 
-Toto odporúčanie zlepšuje orientáciu, ale workflow funguje aj s pôvodným názvom súboru.
+If code is reused:
+1. port the minimum useful pattern into `hotel-lead-enrichment-engine`;
+2. align it to the active data contract;
+3. add/update tests there;
+4. record migration provenance in the active PR.
 
-## Export behavior
-Default output je full ranked export.
-
-Auto-generated názov exportu obsahuje:
-- krajinu
-- región / city
-- dátum
-
-Príklad:
-- `CLICKUP_IMPORT_FULL_SLOVAKIA_BRATISLAVA_2026-04-02.csv`
-
-## Default commands
-Default helper:
-```bash
-bash scripts/run_new_dataset.sh "data/raw/YOUR_FILE.csv" apify_google_places current_run
-```
-
-Košice:
-```bash
-bash scripts/run_new_dataset.sh "data/raw/YOUR_FILE.csv" apify_google_places current_run kosice
-```
-
-Praha:
-```bash
-bash scripts/run_new_dataset.sh "data/raw/YOUR_FILE.csv" apify_google_places current_run praha
-```
-
-## Release rule
-Každý nový dataset alebo release sa spracováva samostatne:
-- jeden raw file
-- jeden run name
-- jeden ICP profil
-- jeden vlastný export priečinok
-
-## Documentation sources
-Primary operator guide:
-- `README.md`
-
-Internal project memory:
-- `project info/*.md`
-
-## Working discipline
-Najdôležitejšie pravidlo:
-chat je dočasný, repo je pamäť.
-
-Po každej významnej zmene treba zvážiť update:
-- `README.md`
-- `PROJECT_STATUS.md`
-- `project info/*.md`
-- `config/*.yaml`
-- `tests/*`
-
-## Verification
-Naposledy overené cez core suite:
-```bash
-python3 -m unittest tests.test_source_ingest tests.test_icp_filter tests.test_research_notes tests.test_review_prep tests.test_clickup_export tests.test_make_reviewed_sample tests.test_build_full_clickup_export tests.test_run_demo
-```
-
-Výsledok:
-- `Ran 22 tests ... OK`
-
-## Repository sync status
-- Git repository initialized locally on `2026-04-03`
-- GitHub remote connected to `filiptheoperator/codex_acquisition_orchestrator`
-- Branch `main` is the active synced baseline
-- Local archive backup was created before the initial GitHub push
+This repository may remain available for archaeology/reference, but it is not a source of current business truth.
